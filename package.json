@@ -7,17 +7,26 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
-    "test": "node scripts/test-engine.mjs"
+    "check": "astro check && vue-tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "verify:dist": "node scripts/verify-static.mjs"
   },
   "dependencies": {
-    "@astrojs/vue": "7.0.3",
-    "astro": "7.3.8",
-    "vue": "^3.5.0"
+    "@astrojs/vue": "7.1.7",
+    "astro": "7.5.1",
+    "astronomy-engine": "2.1.19",
+    "vue": "3.5.47"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",
-    "typescript": "^5.7.0",
-    "vue-tsc": "^2.2.0"
+    "@types/node": "24.19.5",
+    "playwright-core": "1.57.0",
+    "typescript": "5.9.3",
+    "vue-tsc": "3.4.1"
+  },
+  "overrides": {
+    "svgo": {
+      "css-what": "8.1.0"
+    }
   }
 }

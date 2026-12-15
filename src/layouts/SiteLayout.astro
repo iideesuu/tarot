@@ -4,53 +4,91 @@ import '../styles/global.css'
 interface Props {
   title?: string
   description?: string
+  article?: boolean
+  noindex?: boolean
 }
 
 const {
   title = '莫里i的塔罗札记',
-  description = '用一副牌，整理此刻的心。'
+  description = '查阅塔罗牌义，试试不同的牌阵，或用出生资料生成本命星盘。',
+  article = false,
+  noindex = false
 } = Astro.props
 const base = import.meta.env.BASE_URL
-const path = Astro.url.pathname
+const path = Astro.url.pathname.replace(/index\.html$/, '')
 const canonicalUrl = new URL(path, Astro.site)
+const navigation = [
+  { href: base, label: '首页' },
+  { href: base + 'draw/', label: '开始占卜' },
+  { href: base + 'natal-chart/', label: '本命星盘' },
+  { href: base + 'cards/', label: '牌义百科' },
+  { href: base + 'guide/', label: '入门指南' }
+]
 ---
 <!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0c1024" />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" href={`${base}favicon.svg`} />
-    <title>{title}</title>
+    <link rel="icon" href={base + 'favicon.svg'} type="image/svg+xml" />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:locale" content="zh_CN" />
+        <meta property="og:site_name" content="莫里i的塔罗札记" />
+        <meta property="og:type" content={article ? 'article' : 'website'} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalUrl.href} />
+        <meta name="twitter:card" content="summary" />
+      </>
+    )}
   </head>
   <body>
-    <div class="starfield" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">跳到正文</a>
     <div class="site-shell">
-      <header class="site-header">
-        <a class="brand" href={base} aria-label="回到首页">
-          <span class="brand-mark">✦</span>
+      <header class="site-header" id="top">
+        <a class="brand" href={base} aria-label="莫里i的塔罗札记，回到首页">
+          <span class="brand-mark" aria-hidden="true">✦</span>
           <span>
             <strong>莫里i</strong>
             <small>塔罗札记</small>
           </span>
         </a>
         <nav class="main-nav" aria-label="主导航">
-          <a class:list={{ active: path === base || path === `${base}index.html` }} href={base}>首页</a>
-          <a class:list={{ active: path.includes('/draw') }} href={`${base}draw/`}>开始占卜</a>
-          <a class:list={{ active: path.includes('/natal-chart') }} href={`${base}natal-chart/`}>本命星盘</a>
-          <a class:list={{ active: path.includes('/cards') }} href={`${base}cards/`}>牌义百科</a>
-          <a class:list={{ active: path.includes('/guide') }} href={`${base}guide/`}>入门指南</a>
+          {navigation.map(({ href, label }) => {
+            const current = path === href ? 'page' : href !== base && path.startsWith(href) ? 'location' : undefined
+            return <a class:list={{ active: current }} aria-current={current} href={href}>{label}</a>
+          })}
         </nav>
       </header>
-      <main>
+      <main id="main" tabindex="-1">
         <slot />
       </main>
       <footer class="site-footer">
-        <span>✦ 莫里i的塔罗札记</span>
-        <span>给正在寻找答案的你</span>
+        <span><span aria-hidden="true">✦</span> 莫里i的塔罗札记</span>
+        <a href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
       </footer>
     </div>
   </body>
 </html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: .75rem;
+    left: .75rem;
+    z-index: 10;
+    padding: .6rem 1rem;
+    border-radius: var(--radius-sm);
+    color: var(--night);
+    background: var(--gold-soft);
+    transform: translateY(-180%);
+  }
+  .skip-link:focus { transform: none; }
+  main:focus { outline: none; }
+  .site-footer a { padding-block: .45rem; color: var(--gold); }
+</style>

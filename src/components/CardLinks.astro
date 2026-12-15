@@ -1,0 +1,72 @@
+---
+import type { Card } from '../data/cards'
+
+interface Props {
+  cards: Card[]
+}
+
+const { cards } = Astro.props
+const base = import.meta.env.BASE_URL
+---
+<ul class="featured-cards">
+  {cards.map((card) => (
+    <li>
+      <a class="mini-card" href={base + 'cards/' + card.id + '/'}>
+        <span class="mini-card-art" aria-hidden="true">
+          <span>{card.symbol}</span>
+          <small>{card.numberLabel}</small>
+        </span>
+        <span>
+          <strong>{card.name}</strong>
+          <small lang="en">{card.nameEn}</small>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .featured-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mini-card {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    background: rgba(26, 29, 57, .64);
+    transition: border-color 180ms var(--ease), transform 180ms var(--ease);
+  }
+  .mini-card:hover { border-color: var(--line); transform: translateY(-3px); }
+  .mini-card-art {
+    position: relative;
+    display: grid;
+    flex: 0 0 4.6rem;
+    height: 7rem;
+    place-items: center;
+    border: 1px solid var(--gold-deep);
+    border-radius: 5px;
+    color: var(--gold-soft);
+    background: radial-gradient(ellipse at 50% 40%, rgba(130, 103, 182, .4), rgba(28, 29, 59, .8));
+    box-shadow: inset 0 0 0 4px rgba(8, 9, 23, .6);
+  }
+  .mini-card-art span { font-family: var(--font-display); font-size: 2.5rem; }
+  .mini-card-art small { position: absolute; bottom: .45rem; color: var(--gold); font-size: .7rem; }
+  strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; }
+  [lang="en"] { display: block; color: var(--muted); font-size: .8rem; }
+  @media (max-width: 780px) {
+    .featured-cards { grid-template-columns: 1fr; gap: .75rem; }
+    .mini-card { padding: .75rem 1rem; }
+    .mini-card-art { flex-basis: 3.2rem; height: 4.65rem; }
+    .mini-card-art span { font-size: 1.6rem; }
+    .mini-card-art small { bottom: .2rem; font-size: .6rem; }
+  }
+</style>

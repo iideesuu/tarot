@@ -1,22 +1,70 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro'
+import { spreadDefinitions, topicLabels } from '../data/spreads'
+
+const base = import.meta.env.BASE_URL
 ---
-<SiteLayout title="入门指南｜莫里i的塔罗札记" description="了解如何使用牌阵、如何看待正逆位，以及如何把塔罗作为自我反思的工具。">
+<SiteLayout
+  title="塔罗入门指南｜莫里i的塔罗札记"
+  description="学习怎样提出开放的问题，选择单张、三张或五张牌阵，理解塔罗正逆位，并了解抽牌记录的保存方式。"
+>
   <section class="page-intro section-shell narrow-shell">
-    <p class="eyebrow"><span class="eyebrow-line"></span>一页入门</p>
-    <h1>先学会提问，<br /><em>再让牌开口。</em></h1>
-    <p>塔罗更像一面镜子，而不是一台预言机器。清晰的问题、诚实的记录，比寻找“标准答案”更重要。</p>
+    <p class="eyebrow">入门指南</p>
+    <h1>第一次抽牌，<br /><em>从一个问题开始。</em></h1>
+    <p>假如你正在犹豫要不要换工作，可以先问自己「在决定之前，我还需要了解什么？」给自己一点时间，写下最在意的一件事。</p>
   </section>
-  <section class="section-shell guide-notes detail-panel">
-    <p class="eyebrow">莫里i使用的规则</p><h2>这份解读怎样产生？</h2>
-    <p>以韦特体系的 78 张牌为基础，从完整牌组中不放回抽取。开启逆位后，每张牌有一半概率以逆位出现；逆位也可能表示内化、停滞或过度，并不直接代表坏事。</p>
-    <p>每份结果结合牌的方向、感情或工作主题、牌阵位置，再观察花色、大阿尔卡那与牌面组合。自由填写的问题作为你的阅读背景保留；当前版本使用本地牌义与规则，不会自动理解任意问题或推测其他人的真实想法。</p>
-    <p>历史记录仅保存在当前浏览器，可以随时清空。百科以原创文字和抽象符号呈现，象征说明描述韦特系常见画面；不同牌组的画面与解释可能有所差异。</p>
+
+  <section class="guide-spreads">
+    <h2>选择适合你的牌阵</h2>
+    <p>想从一个小问题开始，可以只抽一张。想理清一段经历，或看看手里有哪些资源，可以多选几个牌位。</p>
+    <div class="guide-grid">
+      {spreadDefinitions.map((spread) => (
+        <a class="guide-card" href={base + 'draw/?spread=' + spread.id}>
+          <h3>{spread.name} <span aria-hidden="true">↗</span></h3>
+          <p>{spread.description}</p>
+          <small>{spread.positions.map((position) => position.label.split(' · ')[0]).join(' · ')}</small>
+        </a>
+      ))}
+    </div>
   </section>
-  <section class="section-shell guide-grid">
-    <article class="guide-card"><span class="guide-index">01</span><h2>把问题写成开放式</h2><p>与其问“他会不会回来”，不如问“我现在需要理解这段关系的什么”。开放的问题会留下行动空间。</p></article>
-    <article class="guide-card"><span class="guide-index">02</span><h2>先看画面，再查牌义</h2><p>留意你第一眼看到的颜色、人物姿态与情绪。牌义百科是地图，不必遮住你自己的直觉。</p></article>
-    <article class="guide-card"><span class="guide-index">03</span><h2>把结果变成一个动作</h2><p>每次占卜结束，写下一件 24 小时内可以完成的小事。答案只有进入生活，才会真正产生意义。</p></article>
+
+  <section class="guide-notes narrow-shell">
+    <h2>怎样读一张牌？</h2>
+    <p>先看它在牌阵里的位置。比如三张牌的第二张代表当下，可以问问自己，画面里的哪个细节最像最近发生的事。</p>
+    <p>再到<a href={base + 'cards/'}>牌义百科</a>查找牌名，比较正位与逆位。以<a href={base + 'cards/the-fool/'}>愚人</a>为例，正位可以提醒你迈出第一步，逆位则提醒你看看还有哪些准备工作。逆位也可能表示停滞、过度或内心的变化。</p>
+    <p>最后选一个能做的小动作。比如今天先和一位做过这份工作的朋友聊聊，再决定是否投递简历。</p>
+    <h2>牌面和解读怎样产生？</h2>
+    <p>你可以随机抽牌，也可以按顺序录入自己抽到的牌。同一牌阵里，每张牌只出现一次。随机抽牌开启逆位后，每张牌有一半概率是逆位。</p>
+    <p>可选主题包括{Object.values(topicLabels).join('、')}。解读依据本地牌义、牌位、正逆位、花色与特定组合生成。你写下的问题供自己回顾，程序不会分析问题文本。未来位置供你观察可能的趋势，实际走向仍会随选择变化。</p>
+    <h2>记录保存在哪里？</h2>
+    <p>当前浏览器最多保留最近 8 次抽牌记录。默认只记录牌面等信息，问题原文需要主动选择保存。你可以在抽牌页逐条删除或清空记录。共用设备时，记得在离开前检查记录。</p>
+    <a href={base + 'draw/'} class="button button-primary">去抽牌 <span aria-hidden="true">→</span></a>
   </section>
-  <section class="quote-band compact"><blockquote>牌面提供角度，<br />选择仍然在你手里。</blockquote><p>— 莫里i</p></section>
 </SiteLayout>
+
+<style>
+  .guide-spreads > p, .guide-notes p { margin-top: .8rem; line-height: 1.95; }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.6rem;
+  }
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: .7rem;
+    padding: 1.35rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    background: rgba(25, 28, 54, .66);
+  }
+  .guide-card:hover { border-color: var(--line); }
+  .guide-card h3 { display: flex; justify-content: space-between; color: var(--gold-soft); }
+  .guide-card p { font-size: .93rem; }
+  .guide-card small { color: var(--muted); margin-top: auto; }
+  .guide-notes { padding: 1rem 0 4.5rem; }
+  .guide-notes h2 { margin-top: 2rem; }
+  .guide-notes p a { color: var(--gold); text-decoration: underline; text-underline-offset: .2em; }
+  .guide-notes .button { margin-top: 1.6rem; }
+</style>

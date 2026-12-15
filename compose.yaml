@@ -2,6 +2,37 @@ services:
   tarot:
     build:
       context: .
+      target: runtime
     ports:
-      - "127.0.0.1:4321:80"
-    restart: "no"
+      - "127.0.0.1:4321:8080"
+
+  dev:
+    profiles: [dev]
+    build:
+      context: .
+      target: dev
+    ports:
+      - "127.0.0.1:4322:4321"
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./tests:/app/tests:ro
+      - ./scripts:/app/scripts:ro
+      - ./astro.config.mjs:/app/astro.config.mjs:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+
+  browser:
+    profiles: [test]
+    build:
+      context: .
+      target: browser
+    network_mode: none
+    shm_size: 512mb
+
+  release:
+    profiles: [release]
+    build:
+      context: .
+      target: release
+    volumes:
+      - .:/repo

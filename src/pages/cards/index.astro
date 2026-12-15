@@ -1,44 +1,130 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro'
-import { displayCards as tarotCards } from '../../data/display'
+import { suits, tarotCards } from '../../data/cards'
+import '../../styles/cards.css'
 
 const base = import.meta.env.BASE_URL
-const majorArcana = tarotCards.filter((card) => card.arcana === 'major')
-const suits = [
-  { key: 'wands', name: '权杖', en: 'Wands', symbol: '✦', description: '火的意志、行动与创造' },
-  { key: 'cups', name: '圣杯', en: 'Cups', symbol: '♡', description: '水的情绪、关系与直觉' },
-  { key: 'swords', name: '宝剑', en: 'Swords', symbol: '⌁', description: '风的思想、选择与真相' },
-  { key: 'pentacles', name: '星币', en: 'Pentacles', symbol: '◇', description: '土的身体、资源与日常' }
-]
+const groups = [
+  { key: 'major', name: '大阿尔卡纳', en: 'Major Arcana', description: '从愚人到世界的成长历程' },
+  ...suits
+].map((group) => ({
+  ...group,
+  cards: tarotCards.filter((card) => (card.suit ?? card.arcana) === group.key)
+}))
 ---
-<SiteLayout title="牌义百科｜莫里i的塔罗札记" description="浏览 78 张塔罗牌的正位、逆位、关键词与主题解读。">
+<SiteLayout
+  title="78 张塔罗牌义百科｜莫里i的塔罗札记"
+  description="按牌名、关键词和花色查找 78 张韦特系塔罗牌，比较正位与逆位，了解牌面象征、感情和工作主题。"
+>
   <section class="page-intro section-shell narrow-shell">
-    <p class="eyebrow"><span class="eyebrow-line"></span>牌义百科</p>
-    <h1>每一张牌，<br /><em>都是一扇窗。</em></h1>
-    <p>从大阿尔卡那的原型，到四个花色在生活里的回声。把牌当作语言，慢慢学会读懂它。</p>
+    <p class="eyebrow">牌义百科</p>
+    <h1>读懂一张牌的<em>正位与逆位。</em></h1>
+    <p>从牌名或关键词开始，看看同一张牌在感情、工作和日常选择里有哪些不同的含义。</p>
   </section>
-  <section class="section-shell card-library">
-    <div class="library-heading"><h2>大阿尔卡那</h2><span>22 张 · 从愚人到世界</span></div>
-    <div class="card-grid">
-      {majorArcana.map((card) => (
-        <a class="library-card" href={`${base}cards/${card.id}/`}>
-          <div class="library-card-art major"><span>{card.symbol}</span><small>{card.numberLabel}</small></div>
-          <div class="library-card-copy"><strong>{card.name}</strong><small>{card.nameEn}</small><p>{card.uprightKeywords.slice(0, 3).join(' · ')}</p></div>
-        </a>
-      ))}
+
+  <div class="card-library">
+    <noscript>
+      <nav aria-label="按牌组浏览">
+        {groups.map((group) => <a class="button button-ghost" href={'#' + group.key}>{group.name}</a>)}
+      </nav>
+    </noscript>
+    <div id="filters" hidden>
+      <div class="library-tools" role="search" aria-label="查找塔罗牌">
+        <label>
+          <span>牌名或关键词</span>
+          <input id="card-search" type="search" placeholder="试试「月亮」、The Moon 或「直觉」" />
+        </label>
+        <label>
+          <span>牌组与花色</span>
+          <select id="card-suit">
+            <option value="all">全部牌面</option>
+            {groups.map((group) => <option value={group.key}>{group.name}</option>)}
+          </select>
+        </label>
+        <button id="clear-filters" type="button" class="button button-ghost">清除筛选</button>
+      </div>
+      <p id="card-count" role="status" aria-atomic="true"></p>
+      <p id="no-results" hidden>没有找到匹配的牌。试试更短的关键词，或者选择全部牌面。</p>
     </div>
-    {suits.map((suit) => (
-      <div class="suit-section">
-        <div class="library-heading"><h2>{suit.symbol} {suit.name}</h2><span>{suit.en} · {suit.description}</span></div>
-        <div class="card-grid minor-grid">
-          {tarotCards.filter((card) => card.suit === suit.key).map((card) => (
-            <a class="library-card" href={`${base}cards/${card.id}/`}>
-              <div class={`library-card-art ${suit.key}`}><span>{card.symbol}</span><small>{card.numberLabel}</small></div>
-              <div class="library-card-copy"><strong>{card.name}</strong><small>{card.nameEn}</small><p>{card.uprightKeywords.slice(0, 2).join(' · ')}</p></div>
+
+    {groups.map((group) => (
+      <section class="suit-section" data-suit={group.key} aria-labelledby={group.key}>
+        <div class="library-heading">
+          <h2 id={group.key}>{group.name} <small lang="en">{group.en}</small></h2>
+          <span>{group.description}</span>
+        </div>
+        <div class="card-grid">
+          {group.cards.map((card) => (
+            <a
+              class="library-card"
+              href={base + 'cards/' + card.id + '/'}
+            >
+              <div class:list={['library-card-art', group.key]} aria-hidden="true">
+                <span>{card.symbol}</span>
+                <small>{card.numberLabel}</small>
+              </div>
+              <div class="library-card-copy">
+                <strong>{card.name}</strong>
+                <small lang="en">{card.nameEn}</small>
+                <p>{card.keywords.upright.join(' · ')}</p>
+                <p class="reverse-terms" hidden>逆位 · {card.keywords.reversed.join(' · ')}</p>
+              </div>
             </a>
           ))}
         </div>
-      </div>
+      </section>
     ))}
-  </section>
+  </div>
 </SiteLayout>
+
+<script>
+  // Search the static links directly. No Vue runtime or second copy of the deck.
+  const filters = document.querySelector<HTMLElement>('#filters')!
+  const search = document.querySelector<HTMLInputElement>('#card-search')!
+  const suit = document.querySelector<HTMLSelectElement>('#card-suit')!
+  const count = document.querySelector<HTMLElement>('#card-count')!
+  const empty = document.querySelector<HTMLElement>('#no-results')!
+  const clear = document.querySelector<HTMLButtonElement>('#clear-filters')!
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().trim()
+
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-suit]'), (section) => ({
+    section,
+    cards: Array.from(section.querySelectorAll<HTMLAnchorElement>('.library-card'), (link) => ({
+      link,
+      reversed: link.querySelector<HTMLElement>('.reverse-terms')!,
+      text: normalize([section.querySelector('h2')?.textContent, link.textContent].join(' '))
+    }))
+  }))
+
+  function update() {
+    const terms = normalize(search.value).split(/\s+/).filter(Boolean)
+    let total = 0
+    for (const { section, cards } of groups) {
+      const selected = suit.value === 'all' || suit.value === section.dataset.suit
+      let matches = 0
+      for (const { link, text, reversed } of cards) {
+        link.hidden = !selected || !terms.every((term) => text.includes(term))
+        if (!link.hidden) {
+          reversed.hidden = !terms.some((term) => reversed.textContent?.includes(term))
+          matches++
+        }
+      }
+      section.hidden = !matches
+      total += matches
+    }
+    count.textContent = '共找到 ' + total + ' 张牌'
+    empty.hidden = total > 0
+  }
+
+  search.addEventListener('input', update)
+  suit.addEventListener('change', update)
+  clear.addEventListener('click', () => {
+    search.value = ''
+    suit.value = 'all'
+    update()
+    search.focus()
+  })
+  window.addEventListener('pageshow', update)
+  update()
+  filters.hidden = false
+</script>

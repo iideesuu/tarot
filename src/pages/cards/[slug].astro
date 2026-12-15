@@ -1,6 +1,12 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro'
-import { displayCards as tarotCards } from '../../data/display'
+import CardLinks from '../../components/CardLinks.astro'
+import { tarotCards, type Card } from '../../data/cards'
+import '../../styles/card-detail.css'
+
+interface Props {
+  card: Card
+}
 
 export function getStaticPaths() {
   return tarotCards.map((card) => ({ params: { slug: card.id }, props: { card } }))
@@ -8,32 +14,85 @@ export function getStaticPaths() {
 
 const { card } = Astro.props
 const base = import.meta.env.BASE_URL
-const cardIndex = tarotCards.findIndex((item) => item.id === card.id)
-const related = [-1, 1, 2].map((offset) => tarotCards[(cardIndex + offset + tarotCards.length) % tarotCards.length])
+const directions = [
+  { key: 'upright', label: '正位', mark: '↑' },
+  { key: 'reversed', label: '逆位', mark: '↓' }
+] as const
+const themes = [
+  { key: 'love', label: '感情关系' },
+  { key: 'career', label: '工作方向' }
+] as const
+const major = card.arcana === 'major'
+const related = major
+  ? tarotCards
+    .filter((other) => other.arcana === 'major' && other.id !== card.id)
+    .sort((a, b) => Math.abs(a.number - card.number) - Math.abs(b.number - card.number))
+    .slice(0, 3)
+    .sort((a, b) => a.number - b.number)
+  : tarotCards.filter((other) => other.arcana === 'minor' && other.rank === card.rank && other.id !== card.id)
 ---
-<SiteLayout title={`${card.name}｜牌义百科｜莫里i的塔罗札记`} description={`${card.name}的正位、逆位、关键词与主题解读。`}>
-  <section class="card-detail section-shell">
-    <a class="back-link" href={`${base}cards/`}>← 返回牌义百科</a>
+<SiteLayout
+  title={card.name + '（' + card.nameEn + '）正位与逆位牌义｜莫里i的塔罗札记'}
+  description={card.name + '的牌义。正位，' + card.meaning.upright.summary + '逆位，' + card.meaning.reversed.summary}
+  article
+>
+  <article class="card-detail">
+    <a class="back-link" href={base + 'cards/'}><span aria-hidden="true">←</span> 返回牌义百科</a>
     <div class="detail-layout">
-      <div class={`detail-card-art ${card.arcana} ${card.suit || ''}`}>
-        <div class="detail-card-frame"><span class="detail-number">{card.numberLabel}</span><span class="detail-symbol">{card.symbol}</span><strong>{card.nameEn}</strong><small>{card.name}</small></div>
+      <div class="detail-card-art" aria-hidden="true">
+        <div class="detail-card-frame">
+          <span class="detail-number">{card.numberLabel}</span>
+          <span class="detail-symbol">{card.symbol}</span>
+          <strong lang="en">{card.nameEn}</strong>
+          <small>{card.name}</small>
+        </div>
       </div>
       <div class="detail-copy">
-        <p class="eyebrow">{card.arcana === 'major' ? '大阿尔卡那' : `${card.suitName} · 小阿尔卡那`}</p>
-        <h1>{card.name}</h1><p class="latin-name">{card.nameEn}</p>
-        <p class="card-summary">{card.summary}</p>
-        <div class="keyword-row">{card.uprightKeywords.map((keyword) => <span>{keyword}</span>)}</div>
+        <p class="eyebrow">{major ? '大阿尔卡纳' : '小阿尔卡纳 · ' + card.suitName} · {card.numberLabel}</p>
+        <h1>{card.name}</h1>
+        <p class="latin-name" lang="en">{card.nameEn}</p>
+        <p class="card-summary">{card.symbolism}</p>
         <div class="meaning-columns">
-          <article><div class="meaning-title"><span>↑</span><h2>正位</h2></div><p>{card.uprightMeaning}</p></article>
-          <article><div class="meaning-title reversed"><span>↓</span><h2>逆位</h2></div><p>{card.reversedMeaning}</p></article>
+          {directions.map(({ key, label, mark }) => (
+            <section class={key}>
+              <h2><span aria-hidden="true">{mark}</span> {label}</h2>
+              <p>{card.meaning[key].summary}</p>
+              <ul class="keyword-row" aria-label={label + '关键词'}>
+                {card.keywords[key].map((keyword) => <li>{keyword}</li>)}
+              </ul>
+            </section>
+          ))}
         </div>
       </div>
     </div>
+
     <div class="detail-sections">
-      <article class="detail-panel"><p class="eyebrow">放进生活里</p><h2>当你问起感情</h2><p><strong>正位：</strong>{card.loveMeaning}</p><p><strong>逆位：</strong>{card.reversedLoveMeaning}</p><h2>当你问起事业</h2><p><strong>正位：</strong>{card.careerMeaning}</p><p><strong>逆位：</strong>{card.reversedCareerMeaning}</p></article>
-      <article class="detail-panel reflection-panel"><p class="eyebrow">给自己的问题</p><h2>这张牌想让你看见什么？</h2><p>不急着寻找唯一答案。把牌面放在今天的情境里，写下第一个浮现的念头：</p><blockquote>“{card.reflection}”</blockquote></article>
+      <div class="detail-panel">
+        {themes.map(({ key, label }) => (
+          <section>
+            <h2>{label}</h2>
+            {directions.map((direction) => (
+              <p><strong>{direction.label}</strong>{card.meaning[direction.key][key]}</p>
+            ))}
+          </section>
+        ))}
+      </div>
+      <section class="detail-panel reflection-panel">
+        <h2>可以尝试的行动</h2>
+        {directions.map(({ key, label }) => (
+          <p><strong>{label}</strong>{card.meaning[key].advice}</p>
+        ))}
+        <h2>问问自己</h2>
+        <blockquote>{card.reflection}</blockquote>
+      </section>
     </div>
-    <article class="detail-panel symbolism-panel"><p class="eyebrow">读懂画面</p><h2>牌面中的象征</h2><p>{card.symbolism}</p><p><strong>行动提示：</strong>{card.meaning.upright.advice}</p></article>
-    <div class="related-cards"><div class="split-heading"><div><p class="eyebrow">继续探索</p><h2>相邻的回声</h2></div><a class="text-link" href={`${base}cards/`}>全部牌面 ↗</a></div><div class="featured-cards">{related.map((item) => <a class="mini-card" href={`${base}cards/${item.id}/`}><div class={`mini-card-art ${item.arcana}`}><span>{item.symbol}</span><small>{item.numberLabel}</small></div><div><strong>{item.name}</strong><small>{item.nameEn}</small></div></a>)}</div></div>
-  </section>
+
+    <section class="related-cards">
+      <div class="split-heading">
+        <h2>{major ? '相邻的大阿尔卡纳' : '其他花色的同位牌'}</h2>
+        <a class="text-link" href={base + 'cards/'}>查看全部 <span aria-hidden="true">↗</span></a>
+      </div>
+      <CardLinks cards={related} />
+    </section>
+  </article>
 </SiteLayout>

@@ -1,148 +1,98 @@
 # 莫里i的塔罗札记
 
-一个可以部署到 GitHub Pages 的纯静态塔罗学习网站：支持在线随机抽牌、录入现实中抽到的牌、正逆位、单张／三张／五张牌阵、78 张牌的中文牌义百科，以及根据出生资料生成本命星盘。
+[tarot.deesuu.com](https://tarot.deesuu.com/) 使用 Astro、Vue 和 TypeScript。Astro 预生成首页、牌义百科、78 个牌义详情、指南、占卜与本命星盘，另有自定义 404 页和站点地图。GitHub Pages 从 `gh-pages` 根目录提供静态文件。
 
-正式域名：<https://tarot.deesuu.com/>。
+## 在本地运行
 
-采用 Astro + Vue 3 + TypeScript。Astro 在构建时生成页面，Vue 只负责占卜界面的浏览器交互；解读在本地完成，没有后端、数据库或在线 AI 服务。
+只需 Docker 与 Docker Compose v2 或更新版本。在项目根目录执行以下命令。容器镜像中包含 Node.js 24 和由 `package-lock.json` 锁定的依赖，宿主机无需安装前端工具链。两个服务都只监听本机回环地址，可以同时运行。
 
-## 用 Docker 在本地运行
+| 用途 | 命令 | 地址 |
+|---|---|---|
+| 日常修改、热更新 | `docker compose up --build -d dev` | [localhost:4322](http://localhost:4322/) |
+| 预览构建好的静态站 | `docker compose up --build -d --wait tarot` | [localhost:4321](http://localhost:4321/) |
+| 检查并更新本地发布目录 | `./scripts/export-static.sh` | `dist/` 和 [localhost:4321](http://localhost:4321/) |
+| 查看服务 | `docker compose ps` | |
+| 查看开发日志 | `docker compose logs -f dev` | |
+| 停止本项目服务 | `docker compose --profile dev down` | |
 
-只需要 Docker 和 Docker Compose，不需要在电脑上安装 Node.js 或 npm。以下命令都在项目目录执行：
+开发容器只读挂载源码、静态资源、测试和配置。编辑文件后浏览器即可更新。修改依赖或 Dockerfile 后重新执行带 `--build` 的命令。容器中的 `node_modules`、构建缓存和 `.astro` 与宿主机隔离。两个端口的浏览器本地记录相互独立。
 
-```sh
-cd /Users/moe/ZOO/tarot
-docker compose up --build -d
-```
-
-打开 <http://localhost:4321/>。首次构建需要联网拉取 `node:22-alpine` 和安装锁定版本的依赖。Docker 多阶段构建先生成 `dist/`，再用一个轻量 Node HTTP 服务提供这些静态文件；运行容器不包含 Astro 开发服务器。
-
-查看状态或日志：
-
-```sh
-docker compose ps
-docker compose logs -f tarot
-```
-
-停止并移除本地容器：
+## 测试和导出
 
 ```sh
-docker compose down
+docker compose run --build --rm dev npm run check
+docker compose run --rm dev npm test
+docker compose run --build --rm browser
+docker compose run --rm dev npm audit
 ```
 
-修改源码、牌义或样式后，重新构建并启动：
+- 静态镜像构建依次执行 `npm ci`、`astro check`、`vue-tsc --noEmit`、Node 原生测试、Astro 构建和 `scripts/verify-static.mjs`。任何一步失败都会停止构建。
+- `tests/*.test.ts` 覆盖牌库、正逆位、牌阵、历史兼容、星历基准、时区边界、角度进位、宫位和图形几何。Node 24 直接运行这些 TypeScript 测试。
+- `browser` 在断网的临时容器里运行 Chromium 和 Playwright，验证移动端、桌面、无脚本浏览、抽牌、历史记录和星盘。首次构建需要下载 Chromium 和中文字体，普通静态预览镜像不含浏览器。
+- `./scripts/export-static.sh` 先完成浏览器测试，等待静态预览服务健康，再在容器内将 `/site` 复制到临时目录。逐文件比对通过后整体替换 `dist/`。导出只更新本地文件，不提交、不推送。
+- `dist/` 纳入 Git，请勿手改。新增正式页面时同步调整 `src/pages/sitemap.xml.ts` 和 `scripts/verify-static.mjs`。后者核对 83 个收录页面、404、站点地图、域名文件、canonical 和站内引用。
+
+## 如何维护内容与功能
+
+| 入口 | 用途 |
+|---|---|
+| `src/data/cards.ts`、`src/data/cards/` | 牌型定义、索引、大阿尔卡纳与四个花色 |
+| `src/data/spreads.ts` | 主题、单张、三张、五张牌阵和牌位 |
+| `src/domain/tarot.ts` | 无放回抽牌、按牌位校验、逐牌解读、花色与组合、总览 |
+| `src/components/DrawApp.vue`、`ReadingResult.vue`、`ReadingHistory.vue` | 随机和手动输入、结果、历史列表 |
+| `src/composables/useReadingHistory.ts` | 本地记录读取、过滤、同步、删除与隐私选项 |
+| `src/data/cities.ts`、`src/domain/birth-time.ts` | 城市分组和经纬度、历史时区换算 |
+| `src/domain/astrology.ts` | 星体黄经、逆行、四轴、等宫制与相位 |
+| `src/components/AstrologyApp.vue`、`ChartReading.vue`、`ChartWheel.vue` | 出生资料、星盘结果和 SVG 绘制 |
+| `src/pages/`、`src/layouts/SiteLayout.astro` | 静态路由、主导航、页面标题和分享信息 |
+| `src/styles/` | 共享主题和按页面加载的样式 |
+
+### 牌库和解读
+
+修改对应花色文件中的 `keywords.upright`、`keywords.reversed` 及 `meaning.upright`、`meaning.reversed`。两个方向各有 `summary`、`love`、`career` 和 `advice`。百科与抽牌使用同一份内容。`symbolism` 为象征导语，`reflection` 为反思问题。保持卡牌 ID、牌阵 ID 和牌位 ID 稳定，以便旧链接和历史记录继续使用。小牌的 `rank` 用来关联其他花色的同位牌。
+
+百科通过已生成的 HTML 筛选中英文名、关键词及花色。关闭 JavaScript 后仍可浏览全部牌义。随机抽牌使用浏览器 Web Crypto、拒绝采样和局部 Fisher–Yates 洗牌。手动录入和随机抽牌共用解读规则。问题文字仅供自己回顾，程序不对问题进行语义分析。
+
+记录保存在当前浏览器的 `moli-tarot-history`，最多 8 次。默认仅保存牌面、方向、牌阵、主题、来源和时间等信息。勾选“这次也保存问题”才会为本次保存问题原文。旧记录仍可读取，恢复时使用当前牌义与规则重新解读。可单条删除或清空。浏览器禁用本地存储时仍能抽牌，离开页面后临时记录会丢失。
+
+### 本命星盘
+
+提交资料后按需加载 Astronomy Engine 2.1.19 与星盘图，在浏览器本地计算地心视黄经、黄道星座、四轴、十二等宫和主要相位。出生资料只保留在当前页面。预设地点使用城市代表坐标，历史时区取决于浏览器的 IANA 数据。乌鲁木齐预设使用北京时间。当地时钟跳过的时间需要更正，回拨导致时间重复时需选择第一次或第二次。星体图标可以为避免遮挡而移动，金色圆点表示真实位置。
+
+星历测试以 JPL Horizons 的冥王星参考值和日食样例等校验天体位置。塔罗与星盘解读供学习和自我观察。第三方许可见 [third-party-notices.txt](public/third-party-notices.txt)。
+
+## 依赖管理
+
+Dockerfile 固定基础镜像摘要。更新依赖时在容器中更新锁文件，然后重新构建，并运行浏览器回归。以下命令只把依赖清单挂入容器。
 
 ```sh
-docker compose up --build -d
+docker compose run --build --rm \
+  -v "$PWD/package.json:/app/package.json" \
+  -v "$PWD/package-lock.json:/app/package-lock.json" \
+  dev npm install --package-lock-only
 ```
 
-当前采用静态构建，没有热更新；编辑文件后必须重新构建。若 `4321` 已被占用，可修改 `compose.yaml` 的宿主机端口，例如改为 `"127.0.0.1:4322:80"` 后访问 <http://localhost:4322/>。
-
-每次构建都会运行类型检查、塔罗领域测试和 Astro 静态生成；全部通过才生成镜像。运行容器带有首页健康检查。
-
-## 项目结构
-
-```text
-src/
-  pages/                Astro 页面：主页、占卜、星盘、百科、入门指南
-    cards/[slug].astro  为每张牌预生成详情页
-  components/DrawApp.vue 随机抽牌、手动录入、结果和历史记录
-  components/AstrologyApp.vue  出生资料表单、星盘图、星体位置和本地解读
-  data/cards.ts         78 张牌的名称、关键词、正逆位与主题牌义
-  data/display.ts       页面与解读引擎共同使用的数据入口
-  data/spreads.ts       牌阵和各牌位的含义
-  domain/tarot.ts        抽牌、校验、结构化解读及牌组组合提示
-  domain/astrology.ts   本地计算太阳、月亮、上升及十颗星体的位置、宫位与相位
-  layouts/              全站布局与导航
-  styles/global.css     全站样式及 CSS 牌面视觉
-public/                 直接复制到构建产物的静态资源
-docker/server.mjs       本地容器中的静态文件服务
-Dockerfile              安装依赖、静态构建和运行阶段
-compose.yaml            本地端口与构建参数
-astro.config.mjs        静态输出和部署路径配置
-scripts/export-static.sh 容器构建、健康检查与静态产物导出
-dist/                   纳入 Git 的静态发布产物，供 subtree 使用
-```
-
-随机抽牌采用浏览器 `crypto.getRandomValues` 和 Fisher–Yates 洗牌，同一牌阵内不重复。手动录入校验牌数、牌位和重复牌。两种入口共用 `interpretReading`，解读结合牌阵位置、主题、正逆位、花色比例和少量明确的牌面组合。
-
-最近 8 次记录保存在当前浏览器的 `localStorage`，包括输入的问题和牌面；不上传、不跨设备同步，可在页面清空。清除浏览器网站数据也会删除记录。
-
-## 编辑牌义和牌阵
-
-牌义集中在 `src/data/cards.ts`。保持每张牌的 `id` 稳定；它同时用于详情页路径与历史记录。主要编辑项包括：
-
-- `keywords.upright` / `keywords.reversed`：解读关键词。
-- `meaning.upright` / `meaning.reversed`：各方向的 `summary`、`love`、`career` 和 `advice`。
-- `reflection`、`symbolism`：反思问题和象征说明。
-- `name`、`nameEn`、`symbol`、`numberLabel`：牌面展示信息。
-
-目前百科还使用同一对象中的便于展示的字段，如 `summary`、`uprightKeywords`、`uprightMeaning`、`loveMeaning`、`reversedLoveMeaning` 和事业牌义字段。它们与嵌套的 `keywords` / `meaning` 内容对应；修改时同步更新，避免百科与占卜结果不一致。`display.ts` 只是重新导出数据，不需要在那里重复编辑。
-
-牌阵在 `src/data/spreads.ts` 中定义，每个位置包含稳定的 `id`、名称和含义。增加牌阵时，也检查 `src/domain/tarot.ts` 中的总览与位置解释是否适配；新增位置会使用其配置的含义，但总览目前针对已有三种牌阵编写。
-
-当前牌面视觉由 CSS 和符号组成。若以后增加牌图，可将有使用权的素材放入 `public/`，并在页面中实际接入，同时处理 `BASE_URL` 前缀。
-
-## 静态解读的范围
-
-结果来自本地牌义和规则模板。问题文本用于记录和展示，当前不会做语义理解，也不会根据任意问题生成独立分析；同样的牌阵、主题与牌面组合会得到同样的解释。
-
-这里适合学习牌义、整理感受和记录观察。牌义提供象征性的参考，未来位置表示可变化的趋势，不是确定预测。若以后加入在线 AI，需要另行设计服务端代理或其他密钥管理方式；公开静态页面不能安全保存服务端 API 密钥。
-
-## 本命星盘
-
-导航中的“本命星盘”页面会在浏览器本地读取出生日期、时间和出生城市，城市预设会自动带入对应经纬度与时区。中国省会、自治区首府、直辖市及港澳台均可选择，也提供常用城市快捷按钮。页面生成太阳、月亮、上升、水星、金星、火星、木星、土星、天王星、海王星、冥王星的位置，并显示等宫制宫位、主要相位和 SVG 星盘图。计算不调用地理编码或在线星历服务，使用无第三方依赖的近似轨道公式；页面已明确提示出生时间或地点存在误差时，上升与宫位可能变化。结果只保留在当前页面，不上传服务器。
+当前保留 TypeScript 5.9.3 与 `@astrojs/check` 0.9.10。测试中检查器 0.9.12 在 ARM64 Alpine 下调用 `convertToTsx` 失败。通过 `overrides` 在 SVGO 的依赖范围内固定 `css-what` 8.1.0。升级 SVGO 时应复查上游兼容范围和此覆盖项，验证 SVG 优化与全站构建后再移除。
 
 ## 发布到 GitHub Pages
 
-发布方式参考同目录下的 `blog` 项目：源码与 `dist/` 一起提交到 `main`，再通过 `git subtree` 将 `dist/` 的内容单独发布到 `gh-pages`。GitHub Pages 托管静态文件，不运行 Docker。
+本地开发、测试和导出均不会触发远程发布。正式发布时保留 `main` 的源码和 `dist/`，使用 Git subtree 单独将已提交的产物推送到 `gh-pages`。Pages 设置为 **Deploy from a branch → gh-pages → /(root)**。自定义域名为 `tarot.deesuu.com`，网站根路径为 `/`。保留 `public/CNAME`、`public/.nojekyll` 和 `public/robots.txt`。
 
-自定义域名为 `tarot.deesuu.com`，因此 `astro.config.mjs` 的 `site` 为 `https://tarot.deesuu.com`，`base` 固定为 `/`。每页输出对应的 canonical URL。
-
-仓库预置以下文件，构建时会自动复制到静态产物根目录：
-
-```text
-public/CNAME       # 内容仅为 tarot.deesuu.com
-public/.nojekyll   # 让 Pages 保留 _astro/ 资源
-public/robots.txt  # 允许正常抓取
-```
-
-每次发布，在项目目录执行：
+发布工具镜像提供 Git、git-subtree 和 SSH 客户端。默认命令只显示工作区状态。容器没有内置个人 Git 身份或远端认证信息。可先在项目的本地 Git 配置中设置提交身份，正式推送时使用已授权的 SSH 环境。
 
 ```sh
-# 构建、检查运行容器，并完整替换 dist/
 ./scripts/export-static.sh
-
-# 提交源代码和生成的静态文件
-git add .
-git status --short
-git commit -m "feat: update tarot site"
-
-# 推送源码，并只将 dist/ 内容发布到 gh-pages
-git push origin main
-git subtree push --prefix dist origin gh-pages
+docker compose run --build --rm release
 ```
 
-导出脚本会执行 `docker compose up --build -d`，等待容器健康，复制静态产物到临时目录，再校验首页、占卜页、78 个百科详情、CNAME、`.nojekyll`、资源目录和 `robots.txt`。全部成功后才整体替换 `dist/`，构建失败会保留原来的发布目录，删除的旧页面也不会残留。不要手动修改 `dist/`；它不被 Git 忽略，但始终被 Docker 构建上下文排除。
-
-脚本只负责构建和导出，不会自动提交或推送。subtree 读取已提交的文件，必须先提交生成后的 `dist/`。不要使用 `git push origin main:gh-pages`。
-
-第一次发布后，GitHub 仓库 **Settings → Pages** 应设为：
-
-1. Source：**Deploy from a branch**。
-2. Branch：**gh-pages**，目录 **/(root)**。
-3. Custom domain：**tarot.deesuu.com**。
-4. DNS 为 `tarot.deesuu.com` 添加 CNAME，目标为 `iideesuu.github.io`（不要带协议或 `/tarot/`）。
-5. 域名和证书生效后启用 **Enforce HTTPS**。
-
-构建输出使用目录形式（例如 `cards/the-fool/index.html`），详情页刷新可以直接命中静态文件，不依赖 SPA 路由回退。
-
-## 依赖审计
-
-可用只读挂载的容器检查锁文件，宿主机无需安装 npm：
+确认变更范围并准备正式发版后，以下命令才会提交和推送。推送前请确保工作区只包含本次发布的内容，容器已经具备远端访问权限。
 
 ```sh
-docker run --rm -v "$PWD:/app:ro" -w /app node:22-alpine npm audit
+docker compose run --rm release git add -A
+docker compose run --rm release git diff --cached --stat
+docker compose run --rm release git commit -m "更新塔罗札记"
+docker compose run --rm release git push origin main
+docker compose run --rm release git subtree push --prefix dist origin gh-pages
 ```
 
-发现漏洞时命令会返回非零退出码。审计结果会随安全公告变化；升级应同时检查 Astro 与 Vue 集成的兼容性，重新构建并验证页面。
+`git subtree` 只读取已提交的内容。不要直接将整个 `main` 推送到 Pages 分支。

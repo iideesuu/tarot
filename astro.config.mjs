@@ -7,6 +7,7 @@ export default defineConfig({
   site: 'https://tarot.deesuu.com',
   base: '/',
   build: {
-    format: 'directory'
+    format: 'directory',
+    inlineStylesheets: 'never'
   }
 })
