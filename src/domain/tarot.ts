@@ -1,5 +1,8 @@
 import { cardsById, suits, tarotCards, type Card, type CardOrientation, type ReadingTopic } from '../data/cards.ts'
-import { getSpread, isReadingTopic, topicLabels, type SpreadPosition } from '../data/spreads.ts'
+import { getSpread, isReadingTopic, type SpreadPosition } from '../data/spreads.ts'
+import { messages } from '../data/messages.ts'
+import { positionLens, readMessage } from './reading-message.ts'
+import { matchQuestion } from './questions.ts'
 
 export type { Card, CardOrientation, ReadingTopic }
 export const deckId = 'rider-waite-inspired'
@@ -24,6 +27,7 @@ export interface Reading {
 export interface CardInterpretation extends DrawnCard {
   position: SpreadPosition
   title: string
+  lens: string
   text: string
   advice: string
   keywords: string[]
@@ -31,6 +35,9 @@ export interface CardInterpretation extends DrawnCard {
 
 export interface ReadingInterpretation {
   overview: string
+  message: string
+  focusIndex: number
+  action: string
   cards: CardInterpretation[]
   reflection: string[]
   patterns: string[]
@@ -85,7 +92,7 @@ export function orderedCards(reading: Pick<Reading, 'spreadId' | 'cards'>): Read
 export function interpretReading(reading: Reading, topic: ReadingTopic = reading.topic): ReadingInterpretation {
   if (!isReadingTopic(topic)) throw new Error('请选择有效的主题。')
   const spread = getSpread(reading.spreadId)
-  const cards = orderedCards(reading).map(({ cardId, orientation }, index) => {
+  const cards = orderedCards(reading).map(({ positionId, cardId, orientation }, index) => {
     const card = cardsById[cardId]
     const meaning = card.meaning[orientation]
     const detail = topic === 'growth' ? card.reflection : topic === 'general' ? '' : meaning[topic]
@@ -94,36 +101,14 @@ export function interpretReading(reading: Reading, topic: ReadingTopic = reading
       card,
       orientation,
       title: `${card.name} · ${orientation === 'upright' ? '正位' : '逆位'}`,
+      lens: positionLens(positionId, topic, messages[cardId][orientation].aim),
       text: [meaning.summary, detail].filter(Boolean).join(' '),
       advice: meaning.advice,
       keywords: card.keywords[orientation]
     }
   })
-  const reflection = topic === 'growth'
-    ? ['哪张牌让你停留得最久？写下一件与它有关的小事。', '这一周，你想试着改变哪一个习惯？怎样知道它对你有帮助？']
-    : [...new Set(cards.map(item => item.card.reflection))]
-
-  return {
-    cards,
-    reflection,
-    overview: createOverview(spread.id, cards, topic),
-    patterns: findPatterns(cards)
-  }
-}
-
-function createOverview(spreadId: string, cards: CardInterpretation[], topic: ReadingTopic): string {
-  const focus = topic === 'general' ? '此刻最在意的事' : topicLabels[topic]
-  const words = cards.map(item => `「${item.keywords[0]}」`)
-  switch (spreadId) {
-    case 'single':
-      return `想想${focus}，再看看${cards[0].card.name}的两个关键词${words[0]}和「${cards[0].keywords[1]}」。哪个更贴近今天的经历？从那个具体的片段开始回想。`
-    case 'three':
-      return `回顾${focus}，过去的线索是${words[0]}，此刻浮现的是${words[1]}。两者之间，什么发生了变化？未来位置的${words[2]}提示了一种可能，接下来的选择仍能改变方向。`
-    case 'five':
-      return `谈到${focus}，先看${words[0]}如何影响眼下的处境，再想想${words[1]}是否让你受阻。助力位的${words[2]}提醒你看看身边有哪些支持。把行动位的${words[3]}和趋势位的${words[4]}放在一起看。今天做什么，能让你更接近期待的结果？`
-    default:
-      return cards.map((item, i) => `${item.position.label}的线索是${words[i]}。`).join('')
-  }
+  const scene = matchQuestion(topic, reading.question)?.scene
+  return { cards, ...readMessage(cards, topic, scene), patterns: findPatterns(cards) }
 }
 
 function findPatterns(cards: CardInterpretation[]): string[] {

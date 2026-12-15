@@ -18,8 +18,8 @@ function formatDate(value: string) {
   <section class="history-strip" aria-labelledby="history-heading">
     <div class="split-heading">
       <div>
-        <p class="eyebrow">留在这里的足迹</p>
-        <h2 id="history-heading">最近的占卜</h2>
+        <p class="eyebrow">仅在此浏览器保存</p>
+        <h2 id="history-heading">最近的传讯</h2>
       </div>
       <button class="text-link" @click="$emit('clear')">清空记录</button>
     </div>
@@ -27,7 +27,7 @@ function formatDate(value: string) {
       <button class="history-item" @click="$emit('open', item)">
         <span>{{ formatDate(item.createdAt) }}</span>
         <strong>{{ item.question || topicLabels[item.topic] }}</strong>
-        <small>{{ item.source === 'manual' ? '现实牌面' : '随机抽牌' }} · {{ item.cards.length }} 张牌</small>
+        <small>{{ item.source === 'manual' ? '手动录入' : '随机抽牌' }} · {{ item.cards.length }} 张牌</small>
         <b aria-hidden="true">→</b>
       </button>
       <button

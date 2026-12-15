@@ -1,6 +1,6 @@
 # 莫里i的塔罗札记
 
-[tarot.deesuu.com](https://tarot.deesuu.com/) 使用 Astro、Vue 和 TypeScript。Astro 预生成首页、牌义百科、78 个牌义详情、指南、占卜与本命星盘，另有自定义 404 页和站点地图。GitHub Pages 从 `gh-pages` 根目录提供静态文件。
+[tarot.deesuu.com](https://tarot.deesuu.com/) 使用 Astro、Vue 和 TypeScript。Astro 预生成首页、牌义百科、78 个牌义详情、指南、塔罗传讯与本命星盘，另有自定义 404 页和站点地图。GitHub Pages 从 `gh-pages` 根目录提供静态文件。
 
 ## 在本地运行
 
@@ -27,10 +27,10 @@ docker compose run --rm dev npm audit
 ```
 
 - 静态镜像构建依次执行 `npm ci`、`astro check`、`vue-tsc --noEmit`、Node 原生测试、Astro 构建和 `scripts/verify-static.mjs`。任何一步失败都会停止构建。
-- `tests/*.test.ts` 覆盖牌库、正逆位、牌阵、历史兼容、星历基准、时区边界、角度进位、宫位和图形几何。Node 24 直接运行这些 TypeScript 测试。
+- `tests/*.test.ts` 覆盖牌库、正逆位、牌阵、传讯内容、问题预设、提示词隐私、历史兼容、星历基准、时区边界、角度进位、宫位和图形几何。Node 24 直接运行这些 TypeScript 测试。
 - `browser` 在断网的临时容器里运行 Chromium 和 Playwright，验证移动端、桌面、无脚本浏览、抽牌、历史记录和星盘。首次构建需要下载 Chromium 和中文字体，普通静态预览镜像不含浏览器。
 - `./scripts/export-static.sh` 先完成浏览器测试，等待静态预览服务健康，再在容器内将 `/site` 复制到临时目录。逐文件比对通过后整体替换 `dist/`。导出只更新本地文件，不提交、不推送。
-- `dist/` 纳入 Git，请勿手改。新增正式页面时同步调整 `src/pages/sitemap.xml.ts` 和 `scripts/verify-static.mjs`。后者核对 83 个收录页面、404、站点地图、域名文件、canonical 和站内引用。
+- `dist/` 纳入 Git，请勿手改。新增正式页面时同步调整 `src/pages/sitemap.xml.ts` 和 `scripts/verify-static.mjs`。后者核对 83 个收录页面、404、站点地图、域名文件、canonical、79 张牌图及站内引用。
 
 ## 如何维护内容与功能
 
@@ -38,6 +38,10 @@ docker compose run --rm dev npm audit
 |---|---|
 | `src/data/cards.ts`、`src/data/cards/` | 牌型定义、索引、大阿尔卡纳与四个花色 |
 | `src/data/spreads.ts` | 主题、单张、三张、五张牌阵和牌位 |
+| `src/data/messages.ts`、`src/data/messages-practices.ts` | 正逆位传讯、内心独白、练习和回望问题 |
+| `src/domain/questions.ts`、`src/components/ReadingPrompt.vue` | 提问示例、关键词匹配、可选改写和提示词复制 |
+| `src/domain/reading-message.ts` | 主题与牌位对应的观察角度、关键牌和整体解读 |
+| `scripts/generate-deck.mjs`、`public/deck/` | 原创牌面、牌背与矢量绘制脚本 |
 | `src/domain/tarot.ts` | 无放回抽牌、按牌位校验、逐牌解读、花色与组合、总览 |
 | `src/components/DrawApp.vue`、`ReadingResult.vue`、`ReadingHistory.vue` | 随机和手动输入、结果、历史列表 |
 | `src/composables/useReadingHistory.ts` | 本地记录读取、过滤、同步、删除与隐私选项 |
@@ -51,7 +55,11 @@ docker compose run --rm dev npm audit
 
 修改对应花色文件中的 `keywords.upright`、`keywords.reversed` 及 `meaning.upright`、`meaning.reversed`。两个方向各有 `summary`、`love`、`career` 和 `advice`。百科与抽牌使用同一份内容。`symbolism` 为象征导语，`reflection` 为反思问题。保持卡牌 ID、牌阵 ID 和牌位 ID 稳定，以便旧链接和历史记录继续使用。小牌的 `rank` 用来关联其他花色的同位牌。
 
-百科通过已生成的 HTML 筛选中英文名、关键词及花色。关闭 JavaScript 后仍可浏览全部牌义。随机抽牌使用浏览器 Web Crypto、拒绝采样和局部 Fisher–Yates 洗牌。手动录入和随机抽牌共用解读规则。问题文字仅供自己回顾，程序不对问题进行语义分析。
+百科通过已生成的 HTML 筛选中英文名、关键词及花色。关闭 JavaScript 后仍可浏览全部牌义。随机抽牌使用浏览器 Web Crypto、拒绝采样和局部 Fisher–Yates 洗牌。手动录入和随机抽牌共用解读规则。一句传讯取单牌的指引位、三牌的当下位或五牌的行动位。78 张牌正逆位共有 156 组传讯，12 种练习方向分别对应四个主题的行动和回望问题。
+
+提问示例每个主题三条。链接只识别预设的 `prompt` 或牌义反思题的 `reflect` 标识。浏览器在本地做有限的关键词匹配，提供可选改写、情境和追问。自由输入不进入链接，也不会改变抽牌。没有远程模型调用。用户可在结果末尾复制深度解读提示词，是否加入问题原文与是否写入历史分别控制，默认均关闭。
+
+插图用独立 SVG 文件，牌义页的传统意象描述来自韦特系牌义，插图使用本站的原创构图。修改绘制脚本后在项目根目录运行 `docker run --rm -v "$PWD:/app" -w /app node:24-alpine node scripts/generate-deck.mjs` 重建。日常静态构建直接使用 `public/deck/` 中的 78 张牌和 `back.svg`。
 
 记录保存在当前浏览器的 `moli-tarot-history`，最多 8 次。默认仅保存牌面、方向、牌阵、主题、来源和时间等信息。勾选“这次也保存问题”才会为本次保存问题原文。旧记录仍可读取，恢复时使用当前牌义与规则重新解读。可单条删除或清空。浏览器禁用本地存储时仍能抽牌，离开页面后临时记录会丢失。
 

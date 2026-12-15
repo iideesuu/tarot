@@ -1,6 +1,6 @@
 /* Natal chart reading flow. */
 .astro-app { padding-bottom: 1rem; }
-.astro-setup, .astro-result { padding: clamp(1.25rem, 3vw, 2.3rem); border: 1px solid var(--line-soft); border-radius: 20px; background: linear-gradient(145deg, rgba(29, 32, 65, .84), rgba(15, 18, 39, .86)); box-shadow: var(--shadow); }
+.astro-setup, .astro-result { padding: clamp(1.25rem, 3vw, 2.3rem); border: 1px solid var(--line-soft); border-radius: 20px; background: linear-gradient(145deg, #152844ee, #0e192fee); box-shadow: var(--shadow); }
 .astro-setup-heading { max-width: 42rem; }
 .astro-setup-heading h2 { margin-top: .65rem; color: var(--gold-soft); font-size: clamp(1.45rem, 3vw, 2rem); }
 .astro-setup-heading > p:last-child { margin-top: .7rem; font-size: .82rem; line-height: 1.9; }

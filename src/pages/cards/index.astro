@@ -11,64 +11,86 @@ const groups = [
   ...group,
   cards: tarotCards.filter((card) => (card.suit ?? card.arcana) === group.key)
 }))
+const emblems: Record<string, string> = {
+  major: 'M16 1 19 12 30 16 19 20 16 31 13 20 2 16 13 12Z M16 12 19 16 16 20 13 16Z M7 7l2 2m14 0 2-2M7 25l2-2m14 0 2 2',
+  wands: 'M15 30V10l1-7 1 7v20Zm1-14C6 14 7 6 7 6s7 2 9 10Zm1 5c9-3 9-11 9-11s-8 3-9 11Z',
+  cups: 'M5 5h22c0 7-3 14-11 14S5 12 5 5ZM6 9h20M16 19v5l-7 4h14l-7-4',
+  swords: 'M16 2l3 6-1 14h-4L13 8l3-6Zm-8 19 8 2 8-2m-8 2v5m-2 1h4',
+  pentacles: 'M29 16a13 13 0 1 1-26 0 13 13 0 0 1 26 0ZM16 6l6 18-15-11h18L10 24Z'
+}
 ---
 <SiteLayout
   title="78 张塔罗牌义百科｜莫里i的塔罗札记"
   description="按牌名、关键词和花色查找 78 张韦特系塔罗牌，比较正位与逆位，了解牌面象征、感情和工作主题。"
 >
-  <section class="page-intro section-shell narrow-shell">
-    <p class="eyebrow">牌义百科</p>
-    <h1>读懂一张牌的<em>正位与逆位。</em></h1>
-    <p>从牌名或关键词开始，看看同一张牌在感情、工作和日常选择里有哪些不同的含义。</p>
-  </section>
-
   <div class="card-library">
-    <noscript>
-      <nav aria-label="按牌组浏览">
-        {groups.map((group) => <a class="button button-ghost" href={'#' + group.key}>{group.name}</a>)}
-      </nav>
-    </noscript>
-    <div id="filters" hidden>
-      <div class="library-tools" role="search" aria-label="查找塔罗牌">
-        <label>
-          <span>牌名或关键词</span>
-          <input id="card-search" type="search" placeholder="试试「月亮」、The Moon 或「直觉」" />
-        </label>
-        <label>
-          <span>牌组与花色</span>
-          <select id="card-suit">
-            <option value="all">全部牌面</option>
-            {groups.map((group) => <option value={group.key}>{group.name}</option>)}
-          </select>
-        </label>
-        <button id="clear-filters" type="button" class="button button-ghost">清除筛选</button>
+    <header class="library-intro">
+      <div>
+        <p class="eyebrow" lang="en">Tarot Library</p>
+        <h1>牌义百科</h1>
+        <p>按牌名或关键词，查阅 {tarotCards.length} 张牌的含义。</p>
       </div>
-      <p id="card-count" role="status" aria-atomic="true"></p>
-      <p id="no-results" hidden>没有找到匹配的牌。试试更短的关键词，或者选择全部牌面。</p>
-    </div>
+      <noscript>
+        <nav aria-label="按牌组浏览">
+          {groups.map((group) => <a class="button button-ghost" href={'#' + group.key}>{group.name}</a>)}
+        </nav>
+      </noscript>
+      <div id="filters" hidden>
+        <div class="library-tools" role="search" aria-label="查找塔罗牌">
+          <label class="library-search">
+            <span class="sr-only">牌名或关键词</span>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="10" cy="10" r="7"></circle>
+              <path d="m15 15 6 6"></path>
+            </svg>
+            <input id="card-search" type="search" placeholder="牌名、英文名或关键词" />
+          </label>
+          <label>
+            <span class="sr-only">牌组与花色</span>
+            <select id="card-suit">
+              <option value="all">全部牌组</option>
+              {groups.map((group) => <option value={group.key}>{group.name}</option>)}
+            </select>
+          </label>
+          <button id="clear-filters" type="button" class="text-link">清除筛选</button>
+        </div>
+        <div class="library-tools-meta">
+          <p id="card-count" role="status" aria-atomic="true"></p>
+          <label><input type="checkbox" id="compare-reversed" /> 对照逆位关键词</label>
+        </div>
+      </div>
+    </header>
+    <p id="no-results" hidden>没有找到匹配的牌。试试更短的关键词，或者选择全部牌组。</p>
 
     {groups.map((group) => (
       <section class="suit-section" data-suit={group.key} aria-labelledby={group.key}>
         <div class="library-heading">
-          <h2 id={group.key}>{group.name} <small lang="en">{group.en}</small></h2>
+          <h2 id={group.key}>
+            <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
+              <path d={emblems[group.key]}></path>
+            </svg>
+            {group.name} <small lang="en">{group.en}</small>
+          </h2>
           <span>{group.description}</span>
         </div>
         <div class="card-grid">
           {group.cards.map((card) => (
-            <a
-              class="library-card"
-              href={base + 'cards/' + card.id + '/'}
-            >
-              <div class:list={['library-card-art', group.key]} aria-hidden="true">
-                <span>{card.symbol}</span>
-                <small>{card.numberLabel}</small>
-              </div>
-              <div class="library-card-copy">
-                <strong>{card.name}</strong>
-                <small lang="en">{card.nameEn}</small>
-                <p>{card.keywords.upright.join(' · ')}</p>
-                <p class="reverse-terms" hidden>逆位 · {card.keywords.reversed.join(' · ')}</p>
-              </div>
+            <a class="library-card" href={base + 'cards/' + card.id + '/'} data-number={card.numberLabel}>
+              <img
+                src={base + 'deck/' + card.id + '.svg'}
+                alt="" width="300" height="500"
+                loading="lazy" decoding="async"
+              />
+              <strong>{card.name}</strong>
+              <small lang="en">{card.nameEn}</small>
+              <p class="card-terms">
+                <span class="sr-only">正位</span><span aria-hidden="true">↑</span>
+                {card.keywords.upright.map((term) => <span>{term}</span>)}
+              </p>
+              <p class="card-terms reverse-terms" hidden>
+                <span class="sr-only">逆位</span><span aria-hidden="true">↓</span>
+                {card.keywords.reversed.map((term) => <span>{term}</span>)}
+              </p>
             </a>
           ))}
         </div>
@@ -84,6 +106,7 @@ const groups = [
   const suit = document.querySelector<HTMLSelectElement>('#card-suit')!
   const count = document.querySelector<HTMLElement>('#card-count')!
   const empty = document.querySelector<HTMLElement>('#no-results')!
+  const compare = document.querySelector<HTMLInputElement>('#compare-reversed')!
   const clear = document.querySelector<HTMLButtonElement>('#clear-filters')!
   const normalize = (text: string) => text.normalize('NFKC').toLowerCase().trim()
 
@@ -92,7 +115,8 @@ const groups = [
     cards: Array.from(section.querySelectorAll<HTMLAnchorElement>('.library-card'), (link) => ({
       link,
       reversed: link.querySelector<HTMLElement>('.reverse-terms')!,
-      text: normalize([section.querySelector('h2')?.textContent, link.textContent].join(' '))
+      text: normalize([section.querySelector('h2')?.textContent, link.dataset.number,
+        ...Array.from(link.querySelectorAll('strong, small, span'), node => node.textContent)].join(' '))
     }))
   }))
 
@@ -105,7 +129,7 @@ const groups = [
       for (const { link, text, reversed } of cards) {
         link.hidden = !selected || !terms.every((term) => text.includes(term))
         if (!link.hidden) {
-          reversed.hidden = !terms.some((term) => reversed.textContent?.includes(term))
+          reversed.hidden = !compare.checked && !terms.some((term) => reversed.textContent?.includes(term))
           matches++
         }
       }
@@ -118,6 +142,7 @@ const groups = [
 
   search.addEventListener('input', update)
   suit.addEventListener('change', update)
+  compare.addEventListener('change', update)
   clear.addEventListener('click', () => {
     search.value = ''
     suit.value = 'all'

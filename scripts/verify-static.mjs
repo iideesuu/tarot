@@ -7,7 +7,10 @@ const root = process.argv[2] ?? 'dist'
 const read = file => readFileSync(join(root, file), 'utf8')
 const files = new Set(readdirSync(root, { recursive: true }).filter(file => statSync(join(root, file)).isFile()))
 const origin = 'https://tarot.deesuu.com'
-for (const file of ['.nojekyll', 'CNAME', 'robots.txt', 'favicon.svg', 'third-party-notices.txt']) {
+const deck = [...tarotCards.map(card => 'deck/' + card.id + '.svg'), 'deck/back.svg']
+assert.equal(new Set(deck.map(read)).size, 79, '牌面或牌背存在重复')
+for (const file of ['.nojekyll', 'CNAME', 'robots.txt', 'favicon.svg', 'third-party-notices.txt',
+  'starlight.svg', 'orrery.svg', 'horizon.svg', ...deck]) {
   assert.equal(read(file), readFileSync('public/' + file, 'utf8'), '静态资源未同步 ' + file)
 }
 assert.equal(read('CNAME').trim(), new URL(origin).hostname)

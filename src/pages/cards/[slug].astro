@@ -2,6 +2,7 @@
 import SiteLayout from '../../layouts/SiteLayout.astro'
 import CardLinks from '../../components/CardLinks.astro'
 import { tarotCards, type Card } from '../../data/cards'
+import { messages } from '../../data/messages'
 import '../../styles/card-detail.css'
 
 interface Props {
@@ -20,8 +21,12 @@ const directions = [
 ] as const
 const themes = [
   { key: 'love', label: '感情关系' },
-  { key: 'career', label: '工作方向' }
+  { key: 'career', label: '工作方向' },
+  { key: 'advice', label: '行动建议' }
 ] as const
+const index = tarotCards.findIndex(item => item.id === card.id)
+const previous = tarotCards.at(index - 1)!
+const next = tarotCards[(index + 1) % tarotCards.length]
 const major = card.arcana === 'major'
 const related = major
   ? tarotCards
@@ -37,55 +42,66 @@ const related = major
   article
 >
   <article class="card-detail">
-    <a class="back-link" href={base + 'cards/'}><span aria-hidden="true">←</span> 返回牌义百科</a>
+    <nav class="detail-nav" aria-label="逐张读牌">
+      <a href={base + 'cards/'}><span aria-hidden="true">←</span> 牌义百科</a>
+      <a href={base + 'cards/' + previous.id + '/'} aria-label={'上一张，' + previous.name}>
+        <span aria-hidden="true">‹</span> 上一张 <small>{previous.name}</small>
+      </a>
+      <a href={base + 'cards/' + next.id + '/'} aria-label={'下一张，' + next.name}>
+        下一张 <small>{next.name}</small> <span aria-hidden="true">›</span>
+      </a>
+    </nav>
+
     <div class="detail-layout">
-      <div class="detail-card-art" aria-hidden="true">
-        <div class="detail-card-frame">
-          <span class="detail-number">{card.numberLabel}</span>
-          <span class="detail-symbol">{card.symbol}</span>
-          <strong lang="en">{card.nameEn}</strong>
-          <small>{card.name}</small>
-        </div>
+      <div class="detail-art">
+        <img class="detail-orbit" src={base + 'orrery.svg'} width="610" height="610" alt="" />
+        <img class="detail-card" src={base + 'deck/' + card.id + '.svg'} width="300" height="500" alt={card.name + '牌插画'} />
       </div>
       <div class="detail-copy">
-        <p class="eyebrow">{major ? '大阿尔卡纳' : '小阿尔卡纳 · ' + card.suitName} · {card.numberLabel}</p>
-        <h1>{card.name}</h1>
-        <p class="latin-name" lang="en">{card.nameEn}</p>
-        <p class="card-summary">{card.symbolism}</p>
-        <div class="meaning-columns">
-          {directions.map(({ key, label, mark }) => (
-            <section class={key}>
+        <p class="eyebrow">{major ? '大阿尔卡纳' : '小阿尔卡纳 · ' + card.suitName + ' · ' + card.element} · {card.numberLabel}</p>
+        <div class="detail-name">
+          <h1>{card.name}</h1>
+          <p lang="en">{card.nameEn}</p>
+        </div>
+        <p class="card-summary"><span>韦特系意象</span>{card.symbolism}</p>
+        {directions.map(({ key, label, mark }) => (
+          <section class:list={['direction', key]}>
+            <div class="direction-top">
               <h2><span aria-hidden="true">{mark}</span> {label}</h2>
-              <p>{card.meaning[key].summary}</p>
               <ul class="keyword-row" aria-label={label + '关键词'}>
                 {card.keywords[key].map((keyword) => <li>{keyword}</li>)}
               </ul>
-            </section>
-          ))}
-        </div>
-      </div>
-    </div>
-
-    <div class="detail-sections">
-      <div class="detail-panel">
-        {themes.map(({ key, label }) => (
-          <section>
-            <h2>{label}</h2>
-            {directions.map((direction) => (
-              <p><strong>{direction.label}</strong>{card.meaning[direction.key][key]}</p>
-            ))}
+            </div>
+            <p>{card.meaning[key].summary}</p>
+            <blockquote>{messages[card.id][key].message}</blockquote>
           </section>
         ))}
       </div>
-      <section class="detail-panel reflection-panel">
-        <h2>可以尝试的行动</h2>
-        {directions.map(({ key, label }) => (
-          <p><strong>{label}</strong>{card.meaning[key].advice}</p>
-        ))}
-        <h2>问问自己</h2>
-        <blockquote>{card.reflection}</blockquote>
-      </section>
     </div>
+
+    <div class="theme-readings">
+      {themes.map(({ key, label }) => (
+        <section>
+          <h2>{label}</h2>
+          {directions.map((direction) => (
+            <p class={direction.key}>
+              <strong>{direction.label}</strong>
+              {card.meaning[direction.key][key]}
+            </p>
+          ))}
+        </section>
+      ))}
+    </div>
+
+    <section class="detail-reflection">
+      <div>
+        <h2 class="eyebrow">问问自己</h2>
+        <blockquote>{card.reflection}</blockquote>
+      </div>
+      <a class="button button-ghost" href={base + 'draw/?topic=growth&spread=single&reflect=' + card.id}>
+        带着这个问题抽牌 <span aria-hidden="true">→</span>
+      </a>
+    </section>
 
     <section class="related-cards">
       <div class="split-heading">

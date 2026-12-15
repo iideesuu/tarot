@@ -97,7 +97,9 @@ test('趋势牌会改变五牌总览，并列花色一并呈现', () => {
   reading.cards[4].orientation = 'reversed'
   const second = interpretReading(reading)
   assert.notEqual(first.overview, second.overview)
-  assert.ok(second.overview.includes(cardsById['the-star'].keywords.reversed[0]))
+  assert.match(second.overview, /逆位的星星/)
+  assert.notEqual(first.cards[4].lens, second.cards[4].lens)
+  assert.equal(first.message, second.message)
 })
 
 test('特定组合在随机与手动录入中给出一致的提示', () => {

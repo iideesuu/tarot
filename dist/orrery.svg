@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-305 -305 610 610" fill="none" stroke="#f5d18c">
+  <defs>
+    <path id="flare" d="M0-15Q1-1 10 0 1 1 0 15-1 1-10 0-1-1 0-15Z" fill="#ffe4ad" stroke="none"/>
+    <g id="sector">
+      <path d="M0-244v-16m0 0-3-4 3-4 3 4-3 4" stroke-width=".85"/>
+      <path transform="rotate(3)" d="M0-249v-5"/>
+      <path transform="rotate(6)" d="M0-249v-5"/>
+      <path transform="rotate(9)" d="M0-249v-5"/>
+      <path transform="rotate(12)" d="M0-249v-5"/>
+      <path transform="rotate(15)" d="M0-249v-10"/>
+      <path transform="rotate(18)" d="M0-249v-5"/>
+      <path transform="rotate(21)" d="M0-249v-5"/>
+      <path transform="rotate(24)" d="M0-249v-5"/>
+      <path transform="rotate(27)" d="M0-249v-5"/>
+    </g>
+    <g id="phase">
+      <circle r="9.5" stroke-width=".8"/><path d="M0-9.5a5.3 9.5 0 0 0 0 19 9.5 9.5 0 0 1 0-19Z" fill="#ebc985" stroke="none"/>
+    </g>
+    <g id="side">
+      <use href="#phase" transform="rotate(30) translate(0 -277) rotate(-30)"/>
+      <use href="#phase" transform="rotate(60) translate(0 -277) scale(-1 1)"/>
+      <use href="#flare" x="277"/>
+      <use href="#flare" transform="rotate(120) translate(0 -277) scale(.65)"/>
+      <path d="M0 277A277 277 0 0 0 277 0M276-18a277 277 0 0 0-29-107M231-152a277 277 0 0 0-78-79M124-248a277 277 0 0 0-98-28" opacity=".5" stroke-width=".8"/>
+    </g>
+  </defs>
+  <g stroke-width=".8">
+    <circle r="248" opacity=".6"/><circle r="238" stroke-dasharray="1 6" opacity=".6"/>
+    <circle r="213" opacity=".35"/><circle r="207" opacity=".22"/>
+    <circle r="294" opacity=".5" stroke-dasharray="1 12" stroke-width="1.75"/>
+    <g opacity=".62"><use href="#sector" transform="rotate(0)"/><use href="#sector" transform="rotate(30)"/><use href="#sector" transform="rotate(60)"/><use href="#sector" transform="rotate(90)"/><use href="#sector" transform="rotate(120)"/><use href="#sector" transform="rotate(150)"/><use href="#sector" transform="rotate(180)"/><use href="#sector" transform="rotate(210)"/><use href="#sector" transform="rotate(240)"/><use href="#sector" transform="rotate(270)"/><use href="#sector" transform="rotate(300)"/><use href="#sector" transform="rotate(330)"/></g>
+  </g>
+  <use href="#side"/><use href="#side" transform="scale(-1 1)"/>
+  <g transform="translate(0 -277)">
+    <circle r="16" stroke-width=".75" stroke-dasharray="1 3"/>
+    <circle r="10.5" fill="#f5d294"/>
+  </g>
+  <use href="#flare" y="277"/>
+</svg>

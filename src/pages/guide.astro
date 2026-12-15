@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro'
+import { example } from '../data/example'
 import { spreadDefinitions, topicLabels } from '../data/spreads'
 
 const base = import.meta.env.BASE_URL
@@ -8,10 +9,10 @@ const base = import.meta.env.BASE_URL
   title="塔罗入门指南｜莫里i的塔罗札记"
   description="学习怎样提出开放的问题，选择单张、三张或五张牌阵，理解塔罗正逆位，并了解抽牌记录的保存方式。"
 >
-  <section class="page-intro section-shell narrow-shell">
+  <section class="page-intro section-shell guide-intro">
     <p class="eyebrow">入门指南</p>
     <h1>第一次抽牌，<br /><em>从一个问题开始。</em></h1>
-    <p>假如你正在犹豫要不要换工作，可以先问自己「在决定之前，我还需要了解什么？」给自己一点时间，写下最在意的一件事。</p>
+    <p>一次只问一件事。比如把「我该辞职吗？」换成「换工作之前，我还需要确认哪些条件？」你可以带着这个问题去<a href={base + 'draw/?topic=career&spread=five&prompt=change'}>试试五张牌</a>。</p>
   </section>
 
   <section class="guide-spreads">
@@ -28,6 +29,19 @@ const base = import.meta.env.BASE_URL
     </div>
   </section>
 
+  <section class="guide-example">
+    <div class="example-cards">
+      {example.cards.map(({ cardId, orientation }) => <img class={orientation} src={base + 'deck/' + cardId + '.svg'} alt="" width="300" height="500" loading="lazy" />)}
+    </div>
+    <div>
+      <p class="eyebrow">三张牌示例 · 感情关系</p>
+      <h2>{example.question}</h2>
+      <p>过去的高塔让人想到一次打破旧习惯的冲突。现在的星星给了修复的盼头。落在未来的月亮逆位，则提醒你留意误会有没有真的说开。</p>
+      <p>把三张连起来看，可以从一次小约定开始。下次意见不合时，能不能先复述对方的话，再讲自己的感受？留意彼此有没有机会把话说完。</p>
+      <a class="text-link" href={base + 'draw/?example=repair'}>查看这组牌的完整解读 ↗</a>
+    </div>
+  </section>
+
   <section class="guide-notes narrow-shell">
     <h2>怎样读一张牌？</h2>
     <p>先看它在牌阵里的位置。比如三张牌的第二张代表当下，可以问问自己，画面里的哪个细节最像最近发生的事。</p>
@@ -35,14 +49,37 @@ const base = import.meta.env.BASE_URL
     <p>最后选一个能做的小动作。比如今天先和一位做过这份工作的朋友聊聊，再决定是否投递简历。</p>
     <h2>牌面和解读怎样产生？</h2>
     <p>你可以随机抽牌，也可以按顺序录入自己抽到的牌。同一牌阵里，每张牌只出现一次。随机抽牌开启逆位后，每张牌有一半概率是逆位。</p>
-    <p>可选主题包括{Object.values(topicLabels).join('、')}。解读依据本地牌义、牌位、正逆位、花色与特定组合生成。你写下的问题供自己回顾，程序不会分析问题文本。未来位置供你观察可能的趋势，实际走向仍会随选择变化。</p>
+    <p>可选主题包括{Object.values(topicLabels).join('、')}。一句传讯来自单牌的指引位、三张牌的当下位或五张牌的行动位。接着看其他牌位、正逆位、花色和特定组合，最后挑一件自己能做的事。未来位只提示可能的走向。</p>
+    <p>本站在浏览器里使用本地牌义与规则。输入的问题会匹配少量常见关键词，用来建议问法、补充情境和追问。你可以保留原问题，也可以忽略不贴切的提示。问题文字不会改变抽牌概率。</p>
+    <h2>如何继续追问？</h2>
+    <p>结果页下方可以展开「解读提示词」，里面有牌阵、牌名、正逆位和提问建议。你可以在复制前选择是否加入问题原文。本站不会把内容发送给其他工具，粘贴到第三方服务前请留意隐私。</p>
     <h2>记录保存在哪里？</h2>
-    <p>当前浏览器最多保留最近 8 次抽牌记录。默认只记录牌面等信息，问题原文需要主动选择保存。你可以在抽牌页逐条删除或清空记录。共用设备时，记得在离开前检查记录。</p>
+    <p>当前浏览器最多保留最近 8 次抽牌记录。默认只记录牌面、主题、时间等信息。勾选「这次也保存问题」后，重新打开记录才能看到当时的问题和相关追问。你可以在抽牌页逐条删除或清空记录。共用设备时，记得在离开前检查记录。</p>
     <a href={base + 'draw/'} class="button button-primary">去抽牌 <span aria-hidden="true">→</span></a>
   </section>
 </SiteLayout>
 
 <style>
+  .guide-intro a { color: var(--gold); }
+  .guide-example {
+    display: grid;
+    grid-template-columns: .8fr 1fr;
+    gap: clamp(1.5rem,4vw,3rem);
+    align-items: center;
+    margin-top: 3.25rem;
+    padding: clamp(1.3rem,4vw,3rem);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(90deg, #233d62c9, #101e34 65%), url("/starlight.svg");
+  }
+  .example-cards { display: flex; justify-content: center; gap: 4%; }
+  .example-cards img { width: 30%; max-width: 9rem; height: auto; box-shadow: var(--shadow); }
+  .example-cards img.reversed { transform: rotate(180deg); }
+  .guide-example h2 { margin-top: .55rem; font-size: clamp(1.2rem, 2.2vw, 1.5rem); }
+  .guide-example p:not(.eyebrow), .guide-example a { margin-top: .8rem; }
+  @media (max-width: 780px) {
+    .guide-example { grid-template-columns: minmax(0,1fr); }
+  }
   .guide-spreads > p, .guide-notes p { margin-top: .8rem; line-height: 1.95; }
   .guide-grid {
     display: grid;
@@ -57,7 +94,7 @@ const base = import.meta.env.BASE_URL
     padding: 1.35rem;
     border: 1px solid var(--line-soft);
     border-radius: 16px;
-    background: rgba(25, 28, 54, .66);
+    background: #112039dd;
   }
   .guide-card:hover { border-color: var(--line); }
   .guide-card h3 { display: flex; justify-content: space-between; color: var(--gold-soft); }

@@ -19,7 +19,7 @@ const path = Astro.url.pathname.replace(/index\.html$/, '')
 const canonicalUrl = new URL(path, Astro.site)
 const navigation = [
   { href: base, label: '首页' },
-  { href: base + 'draw/', label: '开始占卜' },
+  { href: base + 'draw/', label: '塔罗传讯' },
   { href: base + 'natal-chart/', label: '本命星盘' },
   { href: base + 'cards/', label: '牌义百科' },
   { href: base + 'guide/', label: '入门指南' }
@@ -32,7 +32,7 @@ const navigation = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0c1024" />
+    <meta name="theme-color" content="#0a1325" />
     <link rel="icon" href={base + 'favicon.svg'} type="image/svg+xml" />
     {noindex ? <meta name="robots" content="noindex" /> : (
       <>
@@ -52,10 +52,10 @@ const navigation = [
     <div class="site-shell">
       <header class="site-header" id="top">
         <a class="brand" href={base} aria-label="莫里i的塔罗札记，回到首页">
-          <span class="brand-mark" aria-hidden="true">✦</span>
+          <img class="brand-mark" width="48" height="48" src={base + 'favicon.svg'} alt="" />
           <span>
-            <strong>莫里i</strong>
-            <small>塔罗札记</small>
+            <strong>莫里i的塔罗札记</strong>
+            <small lang="en">MOLI TAROT JOURNAL</small>
           </span>
         </a>
         <nav class="main-nav" aria-label="主导航">
